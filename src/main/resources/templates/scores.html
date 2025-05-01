@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Quiz Scores</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Your Quiz Scores</h1>
+
+    <div th:if="${scores != null and !scores.empty}">
+        <table class="score-table">
+            <thead>
+            <tr>
+                <th>Category</th>
+                <th>Score</th>
+                <th>Date Attempted</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="score : ${scores}">
+                <td th:text="${score.categoryName}"></td>
+                <td th:text="${score.score} + '/' + ${score.totalQuestions}"></td>
+                <td th:text="${#temporals.format(score.attemptDate, 'dd-MM-yyyy HH:mm')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${scores == null or scores.empty}">
+        <p>No quiz scores found. Take a quiz to see your results here!</p>
+    </div>
+
+    <a href="/quiz/home" class="btn">Back to Home</a>
+</div>
+</body>
+</html>

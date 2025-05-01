@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="thankyou-container">
+    <h1>Thank You!</h1>
+    <p>Your final score is: <strong th:text="${score}"></strong> out of <strong th:text="${totalQuestions}"></strong>.</p>
+
+    <h2>Review Your Wrong Answers</h2>
+    <div th:each="result, iterStat : ${results}">
+        <div th:if="${result.userAnswer != result.correctAnswer}">
+            <p><strong>Question <span th:text="${iterStat.count}"></span>:</strong> <span th:text="${result.question}"></span></p>
+            <p>Your Answer: <span th:text="${result.userAnswer}"></span></p>
+            <p>Correct Answer: <span th:text="${result.correctAnswer}"></span></p>
+            <hr>
+        </div>
+    </div>
+    <a href="/quiz/home">Retake Quiz</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="login-container">
+    <h1>Login</h1>
+    <form action="/login" method="post"> <!-- Ensure method is POST and action is /login -->
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required> <!-- Ensure name is "username" -->
+        </div>
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required> <!-- Ensure name is "password" -->
+        </div>
+        <button type="submit">Login</button>
+    </form>
+    <p th:if="${param.error}" class="error">Invalid username or password.</p> <!-- Display error message -->
+    <p>Don't have an account? <a href="/signup">Sign up</a></p>
+</div>
+</body>
+</html>
