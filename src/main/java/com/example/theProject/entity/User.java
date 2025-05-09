@@ -19,9 +19,21 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserRole role;
+
     // Add to your User.java entity
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<QuizScore> quizScores = new ArrayList<>();
+
+    @OneToMany(mappedBy = "teacher", cascade = CascadeType.ALL)
+    private List<Test> createdTests = new ArrayList<>();
+
+    public enum UserRole {
+        STUDENT,
+        TEACHER
+    }
 
     public List<QuizScore> getQuizScores() {
         return quizScores;
@@ -30,6 +42,15 @@ public class User {
     public void addQuizScore(QuizScore quizScore) {
         quizScores.add(quizScore);
         quizScore.setUser(this);
+    }
+
+    public List<Test> getCreatedTests() {
+        return createdTests;
+    }
+
+    public void addCreatedTest(Test test) {
+        createdTests.add(test);
+        test.setTeacher(this);
     }
 
     // Getters and Setters
@@ -55,5 +76,13 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
     }
 }

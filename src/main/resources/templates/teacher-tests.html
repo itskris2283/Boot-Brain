@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Tests</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="main-title">My Created Tests</span>
+            <a href="/logout" class="logout-btn"><i class="fa-solid fa-power-off me-2"></i>Logout</a>
+        </div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        <div class="row action-bar">
+            <div class="col-auto mx-auto">
+                <a href="/quiz/create-test" class="btn btn-primary me-2"><i class="fa-solid fa-plus me-2"></i>Create New Test</a>
+                <a href="/quiz/home" class="btn btn-outline-secondary"><i class="fa-solid fa-house me-2"></i>Back to Home</a>
+            </div>
+        </div>
+        <div th:if="${tests != null and !tests.empty}">
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-6 col-lg-5" th:each="test : ${tests}">
+                    <div class="glass-card">
+                        <h4 class="fw-bold mb-3" style="color:#3730a3;"><i class="fa-solid fa-clipboard-list icon"></i><span th:text="${test.title}"></span></h4>
+                        <div class="test-meta mb-2">
+                            <i class="fa-solid fa-question icon"></i>Questions: <span class="fw-bold" th:text="${test.questions.size()}"></span>
+                        </div>
+                        <div class="test-meta mb-2">
+                            <i class="fa-solid fa-key icon"></i>Access Code:<span class="access-code" th:text="${test.accessCode}"></span>
+                        </div>
+                        <div class="test-meta mb-2">
+                            <i class="fa-solid fa-calendar-days icon"></i>Created: <span th:text="${#temporals.format(test.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                        </div>
+                        <div class="test-actions">
+                            <button class="btn btn-sm btn-outline-danger px-4" th:onclick="'deleteTest(' + ${test.id} + ')'">
+                                <i class="fa-solid fa-trash"></i> Delete Test
+                            </button>
+                        </div>
+                        <div class="mt-4">
+                            <div class="score-title"><i class="fa-solid fa-chart-bar icon"></i>Scores</div>
+                            <div th:if="${testScores != null and testScores[test.id] != null and !testScores[test.id].isEmpty()}">
+                                <table class="table table-sm score-table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Score</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="score : ${testScores[test.id]}">
+                                            <td th:text="${score.user.username}"></td>
+                                            <td th:text="${score.score + '/' + score.totalQuestions}"></td>
+                                            <td th:text="${#temporals.format(score.attemptDate, 'yyyy-MM-dd HH:mm')}"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div th:if="${testScores == null or testScores[test.id] == null or testScores[test.id].isEmpty()}" class="no-scores">
+                                No scores yet.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${tests == null or tests.empty}" class="alert alert-info mt-4 text-center">
+            You haven't created any tests yet.
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js"></script>
+    <script>
+        async function deleteTest(testId) {
+            if (!confirm('Are you sure you want to delete this test?')) {
+                return;
+            }
+            try {
+                const response = await fetch(`/api/teacher/tests/${testId}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    const error = await response.json();
+                    alert('Error deleting test: ' + error.message);
+                }
+            } catch (error) {
+                alert('Error deleting test: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html> 

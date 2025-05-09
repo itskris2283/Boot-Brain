@@ -20,7 +20,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/login", "/signup", "/css/**", "/js/**").permitAll() // Allow access to login, signup, and static resources
+                        .requestMatchers("/register", "/css/**", "/js/**").permitAll() // Allow access to registration and static resources
                         .anyRequest().authenticated() // Require authentication for all other requests
                 )
                 .formLogin(formLogin -> formLogin
@@ -31,7 +31,7 @@ public class SecurityConfig {
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout") // Logout URL
-                        .logoutSuccessUrl("/login?logout") // Redirect to login page after logout
+                        .logoutSuccessUrl("/register?logout") // Redirect to registration page after logout
                         .permitAll()
                 )
                 .csrf(csrf -> csrf.disable()); // Disable CSRF for simplicity (enable in production)

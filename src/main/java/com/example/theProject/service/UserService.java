@@ -17,10 +17,15 @@ public class UserService {
     private PasswordEncoder passwordEncoder;
 
     // Register a new user
-    public User registerUser(String username, String password) {
+    public User registerUser(String username, String password, String role) {
+        if (userRepository.findByUsername(username).isPresent()) {
+            throw new RuntimeException("Username already exists");
+        }
+
         User user = new User();
         user.setUsername(username);
-        user.setPassword(passwordEncoder.encode(password)); // Encode the password
+        user.setPassword(passwordEncoder.encode(password));
+        user.setRole(User.UserRole.valueOf(role.toUpperCase()));
         return userRepository.save(user);
     }
 

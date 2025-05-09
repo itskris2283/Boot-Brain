@@ -1,63 +1,88 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz App - Home</title>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <title>Quiz Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-<div class="home-container">
-    <h1>Welcome to the Quiz App!</h1>
-    <form action="/quiz/start" method="GET">
-        <div class="form-group">
-            <label for="category">Category:</label>
-            <select id="category" name="category">
-                <option value="9">General Knowledge</option>
-                <option value="10">Entertainment: Books</option>
-                <option value="11">Entertainment: Film</option>
-                <option value="12">Entertainment: Music</option>
-                <option value="13">Entertainment: Musicals & Theatres</option>
-                <option value="14">Entertainment: Television</option>
-                <option value="15">Entertainment: Video Games</option>
-                <option value="16">Entertainment: Board Games</option>
-                <option value="17">Science & Nature</option>
-                <option value="18">Science: Computers</option>
-                <option value="19">Science: Mathematics</option>
-                <option value="20">Mythology</option>
-                <option value="21">Sports</option>
-                <option value="22">Geography</option>
-                <option value="23">History</option>
-                <option value="24">Politics</option>
-                <option value="25">Art</option>
-                <option value="26">Celebrities</option>
-                <option value="27">Animals</option>
-                <option value="28">Vehicles</option>
-                <option value="29">Entertainment: Comics</option>
-                <option value="30">Science: Gadgets</option>
-                <option value="31">Entertainment: Japanese Anime & Manga</option>
-                <option value="32">Entertainment: Cartoon & Animations</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="difficulty">Difficulty:</label>
-            <select id="difficulty" name="difficulty">
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-            </select>
+    <a href="/logout" class="logout-btn position-absolute top-0 end-0 m-4" style="z-index:1000;"><i class="fa-solid fa-power-off me-2"></i>Logout</a>
+    <div class="main-container">
+        <div class="main-title mb-5">
+            <i class="fa-solid fa-graduation-cap icon"></i>Welcome to the Quiz Platform
         </div>
 
-        <div class="form-group">
-            <label for="amount">Number of Questions (Max 50):</label>
-            <input type="number" id="amount" name="amount" min="1" max="50" required>
+        <!-- Teacher Section -->
+        <div th:if="${userRole == T(com.example.theProject.entity.User.UserRole).TEACHER}" class="mb-5">
+            <div class="portal-title"><i class="fa-solid fa-chalkboard-user icon"></i>Teacher Portal</div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="quiz-option">
+                        <h3><i class="fa-solid fa-plus icon"></i>Create New Test</h3>
+                        <p>Create and assign tests to your students</p>
+                        <a href="/quiz/create-test" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Create Test</a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="quiz-option">
+                        <h3><i class="fa-solid fa-clipboard-list icon"></i>View Created Tests</h3>
+                        <p>View and manage your created tests</p>
+                        <a href="/quiz/teacher-tests" class="btn btn-secondary"><i class="fa-solid fa-eye me-2"></i>View Tests</a>
+                    </div>
+                </div>
+            </div>
         </div>
-        <button type="submit">Start Quiz</button>
-    </form>
-    <!-- Add this to home.html -->
-    <div class="scores-link">
-        <a href="/quiz/scores">View Your Previous Scores</a>
+
+        <!-- Student Section -->
+        <div th:if="${userRole == T(com.example.theProject.entity.User.UserRole).STUDENT}" class="mb-5">
+            <div class="portal-title"><i class="fa-solid fa-user-graduate icon"></i>Student Portal</div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="quiz-option">
+                        <h3><i class="fa-solid fa-shuffle icon"></i>Random Quiz</h3>
+                        <p>Take a quiz with random questions</p>
+                        <a href="/quiz/random" class="btn btn-primary"><i class="fa-solid fa-play me-2"></i>Start Random Quiz</a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="quiz-option">
+                        <h3><i class="fa-solid fa-key icon"></i>Assigned Test</h3>
+                        <p>Take a test assigned by your teacher</p>
+                        <a href="/quiz/assigned" class="btn btn-secondary"><i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Enter Test Code</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Scores Section -->
+        <div class="recent-scores-card">
+            <div class="recent-scores-title"><i class="fa-solid fa-chart-bar icon"></i>Recent Scores</div>
+            <div th:if="${recentScores != null and !recentScores.empty}">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Score</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="score : ${recentScores}">
+                            <td th:text="${score.categoryName}"></td>
+                            <td th:text="${score.score + '/' + score.totalQuestions}"></td>
+                            <td th:text="${#temporals.format(score.attemptDate, 'yyyy-MM-dd HH:mm')}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${recentScores == null or recentScores.empty}" class="alert alert-info">
+                <i class="fa-solid fa-circle-info me-2"></i>No recent scores to display.
+            </div>
+        </div>
     </div>
-</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js"></script>
 </body>
 </html>

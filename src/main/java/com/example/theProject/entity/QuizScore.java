@@ -27,7 +27,14 @@ public class QuizScore {
     @Column(name = "attempt_date", nullable = false)
     private LocalDateTime attemptDate;
 
-    // Constructors, getters, and setters
+    @ManyToOne
+    @JoinColumn(name = "test_id")
+    private Test test;
+
+    @Column(name = "is_assigned_test")
+    private boolean isAssignedTest;
+
+    // Constructors
     public QuizScore() {}
 
     public QuizScore(User user, String categoryName, int score, int totalQuestions) {
@@ -36,6 +43,17 @@ public class QuizScore {
         this.score = score;
         this.totalQuestions = totalQuestions;
         this.attemptDate = LocalDateTime.now();
+        this.isAssignedTest = false;
+    }
+
+    public QuizScore(User user, Test test, int score, int totalQuestions) {
+        this.user = user;
+        this.test = test;
+        this.categoryName = "Assigned Test";
+        this.score = score;
+        this.totalQuestions = totalQuestions;
+        this.attemptDate = LocalDateTime.now();
+        this.isAssignedTest = true;
     }
 
     public Long getId() {
@@ -85,6 +103,20 @@ public class QuizScore {
     public void setAttemptDate(LocalDateTime attemptDate) {
         this.attemptDate = attemptDate;
     }
-// Getters and setters for all fields
-    // Make sure to use the correct field names in getters/setters
+
+    public Test getTest() {
+        return test;
+    }
+
+    public void setTest(Test test) {
+        this.test = test;
+    }
+
+    public boolean isAssignedTest() {
+        return isAssignedTest;
+    }
+
+    public void setAssignedTest(boolean assignedTest) {
+        isAssignedTest = assignedTest;
+    }
 }

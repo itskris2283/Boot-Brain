@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Create Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="main-title">Create New Test</span>
+            <a href="/quiz/home" class="btn btn-secondary"><i class="fa-solid fa-house me-2"></i>Back to Home</a>
+        </div>
+        
+        <div id="errorAlert" class="alert alert-danger" style="display: none;"></div>
+        
+        <div class="glass-card">
+            <form id="testForm">
+                <div class="mb-4">
+                    <label for="title" class="form-label fw-bold"><i class="fa-solid fa-heading icon"></i>Test Title</label>
+                    <input type="text" class="form-control" id="title" name="title" required 
+                           placeholder="Enter a descriptive title for your test">
+                </div>
+
+                <div id="questionsContainer">
+                    <!-- Questions will be added here dynamically -->
+                </div>
+
+                <div class="text-center mb-4">
+                    <button type="button" class="btn btn-primary" onclick="addQuestion()">
+                        <i class="fa-solid fa-plus me-2"></i>Add Question
+                    </button>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-save me-2"></i>Create Test
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js"></script>
+    <script>
+        let questionCount = 0;
+
+        function addQuestion() {
+            const container = document.getElementById('questionsContainer');
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-container';
+            questionDiv.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0"><i class="fa-solid fa-question icon"></i>Question ${questionCount + 1}</h4>
+                    <span class="remove-question" onclick="removeQuestion(this)">
+                        <i class="fa-solid fa-trash me-1"></i>Remove
+                    </span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="fa-solid fa-pen icon"></i>Question Text</label>
+                    <textarea class="form-control" name="questions[${questionCount}].questionText" required
+                              placeholder="Enter your question here"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="fa-solid fa-check icon"></i>Correct Answer</label>
+                    <input type="text" class="form-control" name="questions[${questionCount}].correctAnswer" required
+                           placeholder="Enter the correct answer">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="fa-solid fa-list icon"></i>Options</label>
+                    <div class="options-container"></div>
+                    <button type="button" class="btn btn-sm btn-outline-primary add-option-btn" onclick="addOption(this)">
+                        <i class="fa-solid fa-plus me-1"></i>Add Option
+                    </button>
+                </div>
+            `;
+            container.appendChild(questionDiv);
+            questionCount++;
+        }
+
+        function addOption(btn) {
+            const optionsContainer = btn.parentElement.querySelector('.options-container');
+            const optionInput = document.createElement('input');
+            optionInput.type = 'text';
+            optionInput.className = 'form-control';
+            optionInput.placeholder = 'Enter option text';
+            optionInput.required = true;
+            optionsContainer.appendChild(optionInput);
+        }
+
+        function removeQuestion(element) {
+            element.closest('.question-container').remove();
+            questionCount--;
+            // Update question numbers
+            document.querySelectorAll('.question-container h4').forEach((h4, index) => {
+                h4.innerHTML = `<i class="fa-solid fa-question icon"></i>Question ${index + 1}`;
+            });
+        }
+
+        // Add first question by default
+        addQuestion();
+
+        // Handle form submission
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                title: formData.get('title'),
+                questions: []
+            };
+
+            // Collect questions
+            const questionElements = document.querySelectorAll('.question-container');
+            questionElements.forEach((element, index) => {
+                const options = Array.from(element.querySelectorAll('.options-container input')).map(input => input.value);
+                data.questions.push({
+                    questionText: formData.get(`questions[${index}].questionText`),
+                    correctAnswer: formData.get(`questions[${index}].correctAnswer`),
+                    options: options
+                });
+            });
+
+            try {
+                const response = await fetch('/api/teacher/tests', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    alert(`Test created successfully! Access Code: ${result.accessCode}`);
+                    window.location.href = '/api/teacher/tests';
+                } else {
+                    document.getElementById('errorAlert').textContent = 'Error creating test: ' + result.message;
+                    document.getElementById('errorAlert').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('errorAlert').textContent = 'Error creating test: ' + error.message;
+                document.getElementById('errorAlert').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html> 

@@ -28,6 +28,7 @@
     const userAnswers = new Array(questions.length).fill(null); // Track user answers
     const correctAnswers = questions.map(q => q.correct_answer); // Store correct answers
     const shuffledAnswersList = []; // Store shuffled answers for each question
+    let testId = /*[[${testId}]]*/ null;
 
     // Function to shuffle an array (Fisher-Yates algorithm)
     function shuffleArray(array) {
@@ -47,7 +48,12 @@
     // Initialize shuffled answers for all questions
     function initializeShuffledAnswers() {
         questions.forEach((question, index) => {
-            const allAnswers = [...question.incorrect_answers, question.correct_answer];
+            let allAnswers;
+            if (question.options && question.options.length > 0) {
+                allAnswers = [...question.options];
+            } else {
+                allAnswers = [...question.incorrect_answers, question.correct_answer];
+            }
             shuffledAnswersList[index] = shuffleArray(allAnswers);
         });
     }
@@ -79,6 +85,7 @@
             <div class="question" data-correct-answer="${decodedCorrectAnswer}">
                 <p>${currentQuestionIndex + 1}. ${decodedQuestion}</p>
                 <form id="quiz-form">
+                    ${testId ? `<input type='hidden' id='testId' name='testId' value='${testId}' />` : ''}
         `;
 
         // Add shuffled answers
@@ -151,9 +158,18 @@ function submitQuizResults() {
         const input = document.createElement('input');
         input.type = 'hidden';
         input.name = 'userAnswers'; // Use the same name for all inputs
-        input.value = answer || ''; // Use an empty string if the answer is null
+        input.value = answer || '';
         form.appendChild(input);
     });
+
+    // Add testId if present
+    if (testId) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'testId';
+        input.value = testId;
+        form.appendChild(input);
+    }
 
     // Append the form to the body and submit it
     document.body.appendChild(form);

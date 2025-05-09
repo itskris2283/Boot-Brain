@@ -14,27 +14,31 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    // Show the registration page
+    @GetMapping("/register")
+    public String showRegisterPage() {
+        return "register";
+    }
+
     // Show the login page
     @GetMapping("/login")
     public String showLoginPage() {
         return "login";
     }
 
-    // Show the signup page
-    @GetMapping("/signup")
-    public String showSignupPage() {
-        return "signup";
-    }
-
-    // Handle signup form submission
-    @PostMapping("/signup")
-    public String signup(@RequestParam String username, @RequestParam String password, Model model) {
+    // Handle registration form submission
+    @PostMapping("/register")
+    public String register(
+            @RequestParam String username,
+            @RequestParam String password,
+            @RequestParam String role,
+            Model model) {
         try {
-            userService.registerUser(username, password);
-            return "redirect:/login"; // Redirect to the login page after successful signup
+            userService.registerUser(username, password, role);
+            return "redirect:/login?registered"; // Redirect to login page after successful registration
         } catch (Exception e) {
-            model.addAttribute("error", "Username already exists");
-            return "signup";
+            model.addAttribute("error", e.getMessage());
+            return "register";
         }
     }
 }
