@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>All Student Scores</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+<div class="main-container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="main-title"><i class="fa-solid fa-users-viewfinder me-2"></i>All Student Scores</span>
+        <div>
+            <a th:if="${quizCode != null}" th:href="@{'/api/teacher/all-scores/excel'(quizCode=${quizCode})}" class="btn btn-success me-2"><i class="fa-solid fa-file-excel me-2"></i>Download as Excel</a>
+            <a href="/api/teacher/tests" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-2"></i>Back to Portal</a>
+        </div>
+    </div>
+    <div class="glass-card">
+        <form th:action="@{/api/teacher/all-scores}" method="get" class="mb-4 d-flex align-items-center justify-content-center gap-3">
+            <label for="quizCode" class="form-label mb-0"><i class="fa-solid fa-key me-2"></i>Enter Quiz Code:</label>
+            <input type="text" class="form-control w-auto" id="quizCode" name="quizCode" th:value="${quizCode}" required style="max-width:180px;">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-search me-2"></i>Show Results</button>
+        </form>
+        <div th:if="${quizCode == null}">
+            <div class="alert alert-info text-center">Please enter a quiz code to view student responses.</div>
+        </div>
+        <div th:if="${quizCode != null}">
+            <div th:if="${allScores != null and !allScores.empty}">
+                <table class="table table-hover score-table">
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Test Title</th>
+                        <th>Score</th>
+                        <th>Date</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="score : ${allScores}">
+                        <td th:text="${score.user.username}"></td>
+                        <td th:text="${score.test.title}"></td>
+                        <td th:text="${score.score + '/' + score.totalQuestions}"></td>
+                        <td th:text="${#temporals.format(score.attemptDate, 'yyyy-MM-dd HH:mm')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${allScores == null or allScores.empty}" class="alert alert-warning text-center">
+                No student scores found for this quiz code.
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js"></script>
+</body>
+</html> 

@@ -16,6 +16,7 @@
         <div class="row action-bar">
             <div class="col-auto mx-auto">
                 <a href="/quiz/create-test" class="btn btn-primary me-2"><i class="fa-solid fa-plus me-2"></i>Create New Test</a>
+                <a href="/api/teacher/all-scores" class="btn btn-success me-2"><i class="fa-solid fa-users-viewfinder me-2"></i>View All Student Scores</a>
                 <a href="/quiz/home" class="btn btn-outline-secondary"><i class="fa-solid fa-house me-2"></i>Back to Home</a>
             </div>
         </div>
@@ -57,6 +58,9 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                                <div th:if="${hasMoreScores[test.id]}">
+                                    <a th:href="@{'/api/teacher/all-scores'(quizCode=${test.accessCode})}" class="btn btn-link p-0">View All Responses</a>
+                                </div>
                             </div>
                             <div th:if="${testScores == null or testScores[test.id] == null or testScores[test.id].isEmpty()}" class="no-scores">
                                 No scores yet.

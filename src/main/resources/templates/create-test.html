@@ -23,6 +23,15 @@
                            placeholder="Enter a descriptive title for your test">
                 </div>
 
+                <div class="mb-4">
+                    <label for="startDateTime" class="form-label fw-bold"><i class="fa-solid fa-calendar-plus icon"></i>Start Date & Time</label>
+                    <input type="datetime-local" class="form-control" id="startDateTime" name="startDateTime" required>
+                </div>
+                <div class="mb-4">
+                    <label for="endDateTime" class="form-label fw-bold"><i class="fa-solid fa-calendar-minus icon"></i>End Date & Time</label>
+                    <input type="datetime-local" class="form-control" id="endDateTime" name="endDateTime" required>
+                </div>
+
                 <div id="questionsContainer">
                     <!-- Questions will be added here dynamically -->
                 </div>
@@ -109,6 +118,8 @@
             const formData = new FormData(e.target);
             const data = {
                 title: formData.get('title'),
+                startDateTime: formData.get('startDateTime'),
+                endDateTime: formData.get('endDateTime'),
                 questions: []
             };
 

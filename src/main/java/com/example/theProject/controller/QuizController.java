@@ -92,13 +92,15 @@ public class QuizController {
                 .toList();
 
         Map<Long, List<QuizScore>> testScores = new HashMap<>();
+        Map<Long, Boolean> hasMoreScores = new HashMap<>();
         for (Test test : tests) {
             List<QuizScore> scores = quizScoreRepository.findByTestIdOrderByAttemptDateDesc(test.getId());
-            testScores.put(test.getId(), scores);
+            testScores.put(test.getId(), scores.stream().limit(3).toList());
+            hasMoreScores.put(test.getId(), scores.size() > 3);
         }
-
         model.addAttribute("tests", tests);
         model.addAttribute("testScores", testScores);
+        model.addAttribute("hasMoreScores", hasMoreScores);
         return "teacher-tests";
     }
 
@@ -116,6 +118,13 @@ public class QuizController {
             // Handle assigned test
             Test test = testRepository.findByAccessCode(testCode)
                     .orElseThrow(() -> new RuntimeException("Test not found"));
+            LocalDateTime now = LocalDateTime.now();
+            if (now.isBefore(test.getStartDateTime()) || now.isAfter(test.getEndDateTime())) {
+                model.addAttribute("error", "This test cannot be attempted now. The allowed window is from "
+                        + test.getStartDateTime().toString().replace('T', ' ') + " to "
+                        + test.getEndDateTime().toString().replace('T', ' ') + ".");
+                return "error";
+            }
             List<Map<String, Object>> questions = new ArrayList<>();
             for (Question q : test.getQuestions()) {
                 Map<String, Object> questionMap = new HashMap<>();
